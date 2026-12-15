@@ -1,78 +1,247 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ja">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>渡邉　壮 | Portfolio</title>
-    <link rel="stylesheet" href="style.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>ファミリーオフィス月次報告 デモ</title>
+<style>
+  :root {
+    --paper: #fbfaf7;
+    --ink: #1f2328;
+    --muted: #6b7078;
+    --rule: #d9d6cf;
+    --accent: #1f3a5f;
+    --flag: #8a5a00;
+    --mincho: "Yu Mincho", "YuMincho", "Hiragino Mincho ProN", "Noto Serif JP", serif;
+    --gothic: "Yu Gothic", "YuGothic", "Hiragino Sans", "Noto Sans JP", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--paper); }
+  body {
+    margin: 0; color: var(--ink); font-family: var(--gothic); font-weight: 500;
+    font-size: 15px; line-height: 1.85; -webkit-font-smoothing: antialiased;
+  }
+  html.en { --mincho: Georgia, "Yu Mincho", serif; }
+
+  /* 言語の切り替え: html に .en が付いたら英語、なければ日本語を表示 */
+  html:not(.en) .en, html.en .ja { display: none !important; }
+
+  .lang {
+    position: fixed; top: 16px; right: 16px; z-index: 10; display: flex;
+    border: 1px solid var(--accent); background: var(--paper);
+  }
+  .lang button {
+    font: inherit; font-size: 13px; font-weight: 700; border: 0; padding: 6px 14px; cursor: pointer;
+    background: transparent; color: var(--accent); transition: background .15s ease, color .15s ease;
+  }
+  .lang button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+  .lang button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  .page { max-width: 780px; margin: 0 auto; padding: 88px 28px 96px; }
+  header { border-bottom: 1px solid var(--ink); padding-bottom: 32px; }
+  h1 { font-family: var(--mincho); font-weight: 600; font-size: 34px; line-height: 1.4; margin: 0; letter-spacing: .04em; }
+  html.en h1 { letter-spacing: 0; }
+  .tag {
+    display: inline-block; vertical-align: middle; margin-left: 14px; padding: 2px 10px 3px;
+    border: 1px solid var(--accent); color: var(--accent); font-family: var(--gothic);
+    font-size: 14px; font-weight: 700; letter-spacing: .08em; line-height: 1.5;
+  }
+  .lead { margin: 24px 0 0; font-size: 16px; }
+  .notice { margin: 8px 0 0; font-size: 13px; color: var(--muted); }
+
+  .download { margin-top: 28px; display: flex; flex-wrap: wrap; gap: 14px 24px; align-items: center; }
+  .btn {
+    display: inline-block; text-decoration: none; color: #fff; background: var(--accent);
+    padding: 13px 24px; font-weight: 700; letter-spacing: .04em; transition: background .15s ease;
+  }
+  .btn:hover { background: #142a47; }
+  .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  .download p { margin: 0; font-size: 13px; color: var(--muted); flex: 1 1 280px; }
+
+  section { margin-top: 64px; }
+  h2 {
+    font-family: var(--mincho); font-weight: 600; font-size: 19px; margin: 0 0 20px;
+    display: flex; gap: 16px; align-items: baseline;
+  }
+  h2 .no { font-size: 13px; color: var(--accent); font-family: var(--gothic); letter-spacing: .08em; }
+
+  figure { margin: 0; }
+  figure img { width: 100%; height: auto; display: block; border: 1px solid var(--rule); background: #fff; }
+  figcaption { font-size: 12px; color: var(--muted); margin-top: 10px; }
+
+  table.alerts { width: 100%; border-collapse: collapse; font-size: 14px; }
+  table.alerts th, table.alerts td { text-align: left; padding: 11px 10px 11px 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  table.alerts thead th { font-size: 12px; color: var(--muted); font-weight: 500; border-bottom: 1px solid var(--ink); }
+  table.alerts td:first-child { padding-right: 20px; }
+  html:not(.en) table.alerts td:first-child { white-space: nowrap; }
+  table.alerts td.v { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .flag { color: var(--flag); font-weight: 700; white-space: nowrap; }
+  .ok { color: var(--muted); white-space: nowrap; }
+
+  dl.rows { margin: 0; border-top: 1px solid var(--rule); }
+  dl.rows > div { display: grid; grid-template-columns: 11em 1fr; gap: 24px; padding: 12px 0; border-bottom: 1px solid var(--rule); }
+  dl.rows dt { font-weight: 700; }
+  dl.rows dd { margin: 0; }
+
+  ol.flow { list-style: none; margin: 0; padding: 0; counter-reset: s; border-top: 1px solid var(--rule); }
+  ol.flow li { counter-increment: s; display: grid; grid-template-columns: 2.2em 8em 1fr; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--rule); }
+  ol.flow li::before { content: counter(s); font-family: var(--mincho); font-size: 20px; color: var(--accent); line-height: 1.3; }
+  ol.flow .who { font-size: 12px; color: var(--ink); font-weight: 700; padding-top: 3px; }
+  ol.flow strong { display: block; }
+  .rule-note { margin: 22px 0 0; padding-left: 16px; border-left: 2px solid var(--accent); }
+
+  footer { margin-top: 64px; padding-top: 24px; border-top: 1px solid var(--ink); font-size: 12px; color: var(--muted); }
+  @media (max-width: 640px) {
+    .page { padding-top: 72px; }
+    h1 { font-size: 26px; }
+    .tag { margin-left: 8px; }
+    dl.rows > div { grid-template-columns: 1fr; gap: 2px; }
+    ol.flow li { grid-template-columns: 2em 1fr; }
+    ol.flow .who, ol.flow li > div:last-child { grid-column: 2; }
+    table.alerts td:first-child { white-space: normal !important; }
+  }
+</style>
 </head>
 <body>
-    <header>
-        <div class="container">
-            <h1>渡邉　壮</h1>
-            <nav>
-                <span>クリック→</span>
-                <a href="#works">事例</a>
-                <a href="#about">強み</a>
-                <a href="career.html">職歴</a>
-            </nav>
-        </div>
-    </header>
+<div class="lang" role="group" aria-label="表示言語 / Language">
+  <button type="button" data-set="ja" aria-pressed="true">日本語</button>
+  <button type="button" data-set="en" aria-pressed="false">English</button>
+</div>
 
-    <main class="container">
-        <!-- FV -->
-        <section id="fv">
-            <h2>ビジネスの課題を、デザインと論理で解く。</h2>
-            <p>コンサルティングファームで培ったビジネスリテラシー、海外勤務・留学経験に裏打ちされた確かな英語力、更にWeb制作スキルを融合。成果に直結するデザインとディレクションを実践します。</p>
-        </section>
+<main class="page">
+  <header>
+    <h1><span class="ja">ファミリーオフィス月次報告</span><span class="en">Family Office Monthly Report</span><span class="tag"><span class="ja">デモ</span><span class="en">Demo</span></span></h1>
+    <p class="lead ja">創業家の資産を1冊のExcelにまとめ、毎月オーナーに報告する。その仕組みを、架空のデータで組み立てました。日本語と英語の2言語に対応し、AIエージェント(Claude Code)を使って作成しています。</p>
+    <p class="lead en">A working model of how a family office could consolidate a founding family's assets into one Excel workbook and report to the owner every month, built with fictional data. It runs in Japanese and English, and was produced with an AI agent (Claude Code).</p>
+    <p class="notice ja">創業家「K家」、金融機関名、物件、金額はすべて架空です。</p>
+    <p class="notice en">The K family, the financial institutions, the properties and all amounts are fictional.</p>
+    <div class="download">
+      <a class="btn" href="family-office-monthly-report-sample.xlsx" download><span class="ja">Excelファイルをダウンロード</span><span class="en">Download the Excel file</span></a>
+      <p class="ja">画像ではなく、数式で動くExcelファイルです(.xlsx・9シート)。青字のセルを書き換えると、日英のサマリーまで全シートが再計算されます。</p>
+      <p class="en">This is a working workbook, not a picture (.xlsx, 9 sheets). Change any blue input cell and every sheet, including both summaries, recalculates.</p>
+    </div>
+  </header>
 
-        <!-- Works -->
-        <section id="works">
-            <h3>Works</h3>
-            <div class="work-grid">
-                <div class="work-card">
-                    <h4>架空テレビ番組制作デモ</h4>
-                    <a href="https://watanabeyukitokyo.github.io/portfolio-demo/" target="_blank">
-                        <img src="images/07.png" alt="架空テレビ番組サイトのスクリーンショット">
-                    </a>
-                    <p>UI設計・Figma活用・JSON連携による実装事例。画像をクリックしてデモへ。</p>
-                </div>
-                <div class="work-card">
-                    <h4>プロジェクト管理ダッシュボード作成例</h4>
-                    <img src="images/06.png" alt="プロジェクト管理画面">
-                    <p>進捗可視化とリスク管理。PM業務における効率的かつ透明性の高い管理手法の実践。</p>
-                </div>
-                <div class="work-card">
-                    <h4>業務プロセス最適化資料</h4>
-                    <img src="images/02.png" alt="業務改善資料">
-                    <p>複雑な情報を整理し、意思決定を加速させるドキュメント作成力。</p>
-                </div>
-            </div>
-        </section>
+  <section>
+    <h2><span class="no">01</span><span class="ja">報告の1枚目</span><span class="en">Page one of the report</span></h2>
+    <figure>
+      <img class="ja" src="assets/summary_ja.png" width="1891" height="2083" alt="サマリーシート。総資産10,190百万円、資産クラス別の内訳と横棒グラフ、今月の要対応事項5件、普通預金の月末残高見込みの折れ線グラフ。">
+      <img class="en" src="assets/summary_en.png" width="1891" height="2166" alt="Summary (EN) sheet: total assets JPY 10,190 million, allocation by asset class with a bar chart, five items requiring attention, and a line chart of the projected month-end balance.">
+      <figcaption class="ja">「サマリー」シート。英語版の「Summary (EN)」も同じ入力セルを直接参照しているので、数値は常に一致します。右上のボタンで切り替えて見比べられます。</figcaption>
+      <figcaption class="en">The Summary (EN) sheet. It reads the same input cells as the Japanese sheet, so the figures always match. Use the switch at the top right to compare.</figcaption>
+    </figure>
+  </section>
 
-        <!-- About -->
-        <section id="about">
-            <h3>About</h3>
-            <p><strong>コンサルタント × エンタメ運営 × 翻訳者</strong><br>
-            多様なバックグラウンドを持つ「ハイブリッド人材」として、複雑な要件を整理し、チームを円滑に進行させる力があります。特に「複雑なドキュメントの正確な作成力」と「多国籍なチームとの連携力」は、フルリモート環境での業務において最大の強みです。</p>
-        </section>
+  <section>
+    <h2><span class="no">02</span><span class="ja">今月の要対応事項(このデモの出力)</span><span class="en">Items requiring attention (output of this demo)</span></h2>
+    <table class="alerts ja">
+      <thead><tr><th>項目</th><th>状況</th><th>判定</th><th>対応案</th></tr></thead>
+      <tbody>
+        <tr><td>創業企業株の集中度</td><td class="v">38.0%</td><td class="flag">要検討</td><td>社内方針の上限35%を超過。段階的な売却・分散を検討</td></tr>
+        <tr><td>資金繰り</td><td class="v">311.7百万円</td><td class="flag">要対応</td><td>2027年3月に保有下限を下回る見込み。米ドル預金の円転か、定期預金の中途解約を比較検討</td></tr>
+        <tr><td>創業企業株の売買</td><td class="v">売買可</td><td class="flag">期限あり</td><td>12月30日から決算発表日まで売買自粛期間。売却するなら期間前に</td></tr>
+        <tr><td>出納帳の未確認仕訳</td><td class="v">4件</td><td class="flag">要確認</td><td>確信度「低」の取引は原本と照合し、区分を税理士に確認</td></tr>
+        <tr><td>口座残高と帳簿の照合</td><td class="v">一致</td><td class="ok">確認済</td><td>—</td></tr>
+      </tbody>
+    </table>
+    <table class="alerts en">
+      <thead><tr><th>Item</th><th>Status</th><th>Flag</th><th>Suggested action</th></tr></thead>
+      <tbody>
+        <tr><td>Concentration in K Group shares</td><td class="v">38.0%</td><td class="flag">Review</td><td>Above the 35% policy limit. Consider phased diversification.</td></tr>
+        <tr><td>Liquidity</td><td class="v">JPY 311.7 mm</td><td class="flag">Action</td><td>Projected to fall below the minimum balance in March 2027. Compare a USD conversion with early withdrawal of the time deposit.</td></tr>
+        <tr><td>Trading in K Group shares</td><td class="v">Open</td><td class="flag">Deadline</td><td>Blackout from 30 December until the results announcement. Any sale should be completed before then.</td></tr>
+        <tr><td>Unreviewed ledger entries</td><td class="v">4</td><td class="flag">Check</td><td>Check low-confidence entries against source documents and confirm with the tax accountant.</td></tr>
+        <tr><td>Bank balance vs. ledger</td><td class="v">Matched</td><td class="ok">Done</td><td>—</td></tr>
+      </tbody>
+    </table>
+  </section>
 
-        <!-- Skills -->
-        <section id="skills">
-            <h3>Skills</h3>
-            <ul>
-                <li><strong>Design:</strong> Figma, Adobe CC</li>
-                <li><strong>Development:</strong> HTML, CSS, JavaScript, GitHub Pages</li>
-                <li><strong>AI Strategy:</strong> Vibe Coding（生成AIを効率化のパートナーとしつつ、ロジックの自律的な検証・修正を徹底）</li>
-                <li><strong>Business:</strong> 英語力（ビジネスレベル）、 プロジェクトマネジメントスキル、 高度なドキュメンテーション能力</li>
-            </ul>
-        </section>
-    </main>
+  <section>
+    <h2><span class="no">03</span><span class="ja">海外の金融機関への報告メール</span><span class="en">Reporting email to an overseas bank</span></h2>
+    <figure>
+      <img src="assets/email_en.png" width="1898" height="1094" alt="Email draft (EN) sheet: an English email to the relationship manager at a private bank in Singapore, reporting total assets and raising the liquidity and diversification points.">
+      <figcaption class="ja">「Email draft (EN)」シート。シンガポールのプライベートバンクの担当者に宛てた英文の下書きです。サマリーの数値と判定から、本文が数式で組み上がります。表現を生成AIで整え、担当者が確認してから送る前提です。</figcaption>
+      <figcaption class="en">The Email draft (EN) sheet: a draft to the relationship manager at a private bank in Singapore. The text is assembled by formulas from the figures and flags in the summary, then polished with generative AI and checked by a person before it is sent.</figcaption>
+    </figure>
+  </section>
 
-    <footer>
-        <div class="container">
-            <p>&copy; 2026 Watanabe Yuki</p>
-        </div>
-    </footer>
+  <section>
+    <h2><span class="no">04</span><span class="ja">このデモの作り方</span><span class="en">How this demo was built</span></h2>
+    <dl class="rows ja">
+      <div><dt>役割分担</dt><dd>要件の設計と仕上がりの確認は作成者。Excelを生成するプログラムとこのページの作成は、AIエージェント(Claude Code)</dd></div>
+      <div><dt>Excelの生成</dt><dd>AIエージェントが書いたPythonプログラムが、数式・書式・グラフを含む9シートを生成。Excel本体で再計算し、数式エラーがないこと、日英の数値が一致することを確認</dd></div>
+      <div><dt>修正</dt><dd>気づいた点を伝えると、AIエージェントがプログラム側を直し、1回の実行でブック全体を作り直す</dd></div>
+    </dl>
+    <dl class="rows en">
+      <div><dt>Division of work</dt><dd>I set the requirements and checked the results. An AI agent (Claude Code) wrote the program that generates the workbook, and built this page.</dd></div>
+      <div><dt>Building the workbook</dt><dd>A Python program written by the agent generates all nine sheets, with formulas, formatting and charts. Excel then recalculates the file, and it is checked for formula errors and for matching Japanese and English figures.</dd></div>
+      <div><dt>Revisions</dt><dd>When I point out a problem, the agent fixes the program and regenerates the whole workbook in one run.</dd></div>
+    </dl>
+    <p class="rule-note ja">作業はAIに任せ、判断と確認は人が持つ。このデモは、その分担で作りました。</p>
+    <p class="rule-note en">The AI does the work; people keep the judgement and the checks. This demo was made that way.</p>
+  </section>
+
+  <section>
+    <h2><span class="no">05</span><span class="ja">毎月の更新の流れ</span><span class="en">The monthly cycle</span></h2>
+    <ol class="flow ja">
+      <li><div class="who">担当者</div><div><strong>明細を取得する</strong>銀行・証券会社から、当月の取引明細(CSV)と月末残高を取得</div></li>
+      <li><div class="who">生成AI</div><div><strong>仕訳案を作る</strong>明細を読み、勘定科目・確信度・要確認の理由を付けて出納帳に転記</div></li>
+      <li><div class="who">担当者</div><div><strong>全行を確認する</strong>確信度「低」は必ず原本と照合し、必要に応じて税理士に区分を確認</div></li>
+      <li><div class="who">Excel</div><div><strong>集計する</strong>評価額と為替を入力すれば、日英のサマリー・資金繰り・英文メールの下書きが数式で更新</div></li>
+      <li><div class="who">生成AI → 担当者</div><div><strong>報告する</strong>英文メールの表現をAIが整え、担当者が確認してから送付</div></li>
+    </ol>
+    <ol class="flow en">
+      <li><div class="who">Staff</div><div><strong>Collect statements</strong>Download the month's transactions (CSV) and month-end balances from banks and brokers.</div></li>
+      <li><div class="who">Generative AI</div><div><strong>Draft the entries</strong>Read the statements and post them to the ledger with a suggested account, a confidence level and a reason to check.</div></li>
+      <li><div class="who">Staff</div><div><strong>Review every line</strong>Always check low-confidence entries against the source, and confirm classification with the tax accountant where needed.</div></li>
+      <li><div class="who">Excel</div><div><strong>Consolidate</strong>Enter valuations and exchange rates; both summaries, the cash forecast and the email draft update through formulas.</div></li>
+      <li><div class="who">AI → Staff</div><div><strong>Report</strong>The AI polishes the English email; a person checks it before it goes out.</div></li>
+    </ol>
+  </section>
+
+  <section>
+    <h2><span class="no">06</span><span class="ja">1冊に入っているもの</span><span class="en">What the workbook contains</span></h2>
+    <dl class="rows ja">
+      <div><dt>サマリー / Summary (EN)</dt><dd>総資産・純資産・資産配分と、今月の要対応事項。日本語版と英語版</dd></div>
+      <div><dt>Email draft (EN)</dt><dd>海外のプライベートバンク宛ての英文報告メールの下書き</dd></div>
+      <div><dt>金融資産・不動産</dt><dd>口座別・物件別の評価額。米ドル建ても為替レートで円に換算し、1つの表に連結</dd></div>
+      <div><dt>資金繰り予定</dt><dd>今後12ヶ月の入出金。配当・納税・修繕・ローン返済を月ごとに置き、月末残高を見込む</dd></div>
+      <div><dt>出納帳</dt><dd>生成AIが付けた仕訳案と確信度、担当者の確認欄。銀行残高との照合欄つき</dd></div>
+    </dl>
+    <dl class="rows en">
+      <div><dt>Summary (JA / EN)</dt><dd>Total and net assets, allocation, and this month's items requiring attention, in Japanese and English</dd></div>
+      <div><dt>Email draft (EN)</dt><dd>A draft reporting email to an overseas private bank</dd></div>
+      <div><dt>Financial assets, real estate</dt><dd>Valuations by account and by property; USD holdings converted to yen and consolidated in one table</dd></div>
+      <div><dt>Cash forecast</dt><dd>Twelve months of inflows and outflows, with dividends, taxes, repairs and loan repayments placed by month</dd></div>
+      <div><dt>Ledger</dt><dd>AI-suggested entries with confidence levels, a reviewer column, and a check against the bank balance</dd></div>
+    </dl>
+  </section>
+
+  <footer>
+    <p class="ja">氏名・連絡先は、別送の応募書類をご覧ください。</p>
+    <p class="en">Name and contact details are in the application documents sent separately.</p>
+  </footer>
+</main>
+
+<script>
+  (function () {
+    var root = document.documentElement;
+    var titles = { ja: "ファミリーオフィス月次報告 デモ", en: "Family Office Monthly Report - Demo" };
+    function setLang(lang) {
+      root.classList.toggle("en", lang === "en");
+      root.lang = lang;
+      document.title = titles[lang];
+      document.querySelectorAll(".lang button").forEach(function (b) {
+        b.setAttribute("aria-pressed", String(b.dataset.set === lang));
+      });
+      history.replaceState(null, "", lang === "en" ? "#en" : location.pathname + location.search);
+    }
+    document.querySelectorAll(".lang button").forEach(function (b) {
+      b.addEventListener("click", function () { setLang(b.dataset.set); });
+    });
+    if (location.hash === "#en") setLang("en");
+  })();
+</script>
 </body>
 </html>
